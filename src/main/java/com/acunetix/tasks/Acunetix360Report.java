@@ -1,9 +1,11 @@
 package com.acunetix.tasks;
 
+import com.atlassian.annotations.security.AnonymousSiteAccess;
 import com.atlassian.bamboo.build.PlanResultsAction;
 import com.acunetix.model.ScanReport;
 import org.apache.log4j.Logger;
 
+@AnonymousSiteAccess 
 public class Acunetix360Report extends PlanResultsAction {
 
     String buildNumber;

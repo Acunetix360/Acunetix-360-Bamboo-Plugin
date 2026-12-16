@@ -70,7 +70,7 @@ public class AppCommon {
 	}
 
 	public static String parseResponseToString(HttpResponse response) throws IOException {
-		return IOUtils.toString(response.getEntity().getContent());
+		return IOUtils.toString(response.getEntity().getContent(), "UTF-8");
 	}
 
 	public static boolean isUrlValid(String url) {
