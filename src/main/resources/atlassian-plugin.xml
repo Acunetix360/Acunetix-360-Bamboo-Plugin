@@ -75,8 +75,6 @@
       </action>
     </package>
   </xwork>
-  <component-import name="Storage Location Service" key="storage-location-service" interface="com.atlassian.bamboo.storage.StorageLocationService" />
-
   <!-- add rest resources  -->
   <!-- http://bambooserver/rest/acunetixBambooApi/1.0 -->
   <rest name="Acunetix 360 Bamboo Rest Api" key="acunetix-360-rest-api" path="/acunetixBambooApi" version="1.0">

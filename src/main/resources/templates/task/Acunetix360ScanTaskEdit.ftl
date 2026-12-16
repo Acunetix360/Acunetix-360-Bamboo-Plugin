@@ -1,3 +1,25 @@
+<#if hideErrorDiv?has_content>
+    <div class="aui-message aui-message-error">
+        <div class="error">
+            <div id="acunetix360ScanTypeError">
+                <#if acunetix360ScanTypeError?has_content>
+                    ${acunetix360ScanTypeError}
+                </#if>    
+            </div>   
+            <div id="acunetix360WebsiteIDError">
+                <#if acunetix360WebsiteIDError?has_content>
+                    ${acunetix360WebsiteIDError}
+                </#if>    
+            </div>  
+            <div id="acunetix360ProfileIDError">
+                <#if acunetix360ProfileIDError?has_content>
+                    ${acunetix360ProfileIDError}
+                </#if>    
+            </div>  
+        </div>
+    </div>
+    <br>
+</#if>
 <div id="acunetix360ErrorMessage" class="aui-message aui-message-error" style="display: none ">
     <p class="title">
         ${acunetix360ErrorMessage!""}
@@ -31,21 +53,37 @@
         Performs full scan with provided profile settings.
     </div>
 </div>
-<div class="field-group" style="display: none">
-    <label for="acunetix360WebsiteID">Website Deploy URL
-        <span class="aui-icon icon-required">(required)</span>
-    </label>
-    <input type="hidden" name="acunetix360WebsiteID" id="acunetix360WebsiteID"
-           value="${acunetix360WebsiteID!""}">
-    <select id="acunetix360WebsiteID_dummy">
-        <option value="">-- Please select a website URL --</option>
-    </select>
-    <span class="aui-icon icon-inline-help"><span>Help</span></span>
-    <div class="error">${acunetix360WebsiteIDErrorError!""}</div>
-    <div class="field-help description hidden">
-        This address will be scanned.
+<#if acunetix360HideWebsiteList?has_content>
+    <div class="field-group" style="display: none">
+        <label for="acunetix360WebsiteID">Website ID
+            <span class="aui-icon icon-required">(required)</span>
+        </label>
+        <input type="text" name="acunetix360WebsiteID" id="acunetix360WebsiteID"
+            value="${acunetix360WebsiteID!""}">
+        <span class="aui-icon icon-inline-help"><span>Help</span></span>
+        <div class="error">${acunetix360WebsiteIDErrorError!""}</div>
+        <div class="field-help description hidden">
+            Unique Id for your website on Acunetix 360, which will be scanned.<br>
+            Format should be like xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.
+        </div>
     </div>
-</div>
+<#else>
+    <div class="field-group" style="display: none">
+        <label for="acunetix360WebsiteID">Website Deploy URL
+            <span class="aui-icon icon-required">(required)</span>
+        </label>
+        <input type="hidden" name="acunetix360WebsiteID" id="acunetix360WebsiteID"
+            value="${acunetix360WebsiteID!""}">
+        <select id="acunetix360WebsiteID_dummy">
+            <option value="">-- Please select a website URL --</option>
+        </select>
+        <span class="aui-icon icon-inline-help"><span>Help</span></span>
+        <div class="error">${acunetix360WebsiteIDErrorError!""}</div>
+        <div class="field-help description hidden">
+            This address will be scanned.
+        </div>
+    </div>
+</#if>
 <div class="field-group" style="display: none">
     <label for="acunetix360ProfileID">Profile Name
         <span class="aui-icon icon-required">(required)</span>
@@ -73,7 +111,13 @@
     var ncScanParams = {};
     var ncInitialScanType, ncInitialWebsiteId, ncInitialProfileId;
 
-    //do noy use $ for Jquery instead use jQuery
+    <#if acunetix360HideWebsiteList?has_content>
+        var hideWebsiteList = true;
+    <#else>
+        var hideWebsiteList = false;
+    </#if>
+
+    //do not use $ for Jquery instead use jQuery
     AJS.$(document).ready(function () {
         AJS.inlineHelp();
         if (!Array.isArray(ncWebSiteModels)) {
@@ -107,6 +151,7 @@
         ncInitialProfileId = ncProfileIdInput.val();
 
         ncScanTypeInput.change(ncScanTypeChanged);
+        ncWebsiteIdInput.on("input", ncWebsiteIdChanged);
         ncWebsiteIdDummySelect.change(ncWebsiteIdChanged);
         ncProfileIdDummySelect.change(ncProfileIdChanged);
 
@@ -133,8 +178,14 @@
     function updateNcParamsAndUI() {
         ncScanParams.scanType = ncScanTypeInput.val();
 
-        ncWebsiteIdInput.val(ncWebsiteIdDummySelect.val());
-        ncScanParams.websiteId = ncWebsiteIdInput.val();
+        if(hideWebsiteList) {
+            ncScanParams.websiteId = ncWebsiteIdInput.val();
+        }
+        else {
+            ncWebsiteIdInput.val(ncWebsiteIdDummySelect.val());
+            ncScanParams.websiteId = ncWebsiteIdInput.val();
+        }
+
         if (!ncScanParams.websiteId) {
             ncProfileIdDummySelect.val("");
         }
@@ -175,16 +226,27 @@
                 ncScanTypeInput.val(ncInitialScanType);
                 ncScanTypeInput.change();
                 if (ncInitialWebsiteId) {
-                    if (ncWebsiteIdDummySelect.find("option[value='" + ncInitialWebsiteId + "']").length > 0) {
-                        ncWebsiteIdDummySelect.val(ncInitialWebsiteId);
-                        ncWebsiteIdDummySelect.change();
-                        if (ncProfileIdDummySelect.find("option[value='" + ncInitialProfileId + "']").length > 0) {
-                            ncProfileIdDummySelect.val(ncInitialProfileId);
-                            ncProfileIdDummySelect.change();
+                    if(hideWebsiteList) {
+                        ncWebsiteIdInput.val(ncInitialWebsiteId);
+                        ncWebsiteIdChanged();
+                        ncSelectInitialProfileValue();
+                    }
+                    else {
+                        if (ncWebsiteIdDummySelect.find("option[value='" + ncInitialWebsiteId + "']").length > 0) {
+                            ncWebsiteIdDummySelect.val(ncInitialWebsiteId);
+                            ncWebsiteIdDummySelect.change();
+                            ncSelectInitialProfileValue();
                         }
                     }
                 }
             }
+        }
+    }
+
+    function ncSelectInitialProfileValue() {
+        if (ncProfileIdDummySelect.find("option[value='" + ncInitialProfileId + "']").length > 0) {
+            ncProfileIdDummySelect.val(ncInitialProfileId);
+            ncProfileIdDummySelect.change();
         }
     }
 
@@ -204,7 +266,7 @@
         modelIndexes.websiteIndex = -1;
         modelIndexes.profileIndex = -1;
 
-        var websiteID = ncWebsiteIdDummySelect.val();
+        var websiteID = ncScanParams.websiteId;
         if (websiteID) {
             for (var i = 0; i < ncWebSiteModels.length; ++i) {
                 var websiteModel = ncWebSiteModels[i];
